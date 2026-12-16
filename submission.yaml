@@ -5,5 +5,9 @@ install: >-
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
 serve: /opt/harness/venv/bin/python {src}/serve.py
 env:
-  REASONING_EFFORT: "max"
-  MAX_OUTPUT_TOKENS: "32000"
+  REASONING_EFFORT: "medium"
+  MAX_OUTPUT_TOKENS: "16000"
+  HARNESS_MAX_SEC: "3600"
+  CONTEXT_CHARS: "500000"
+  MAX_TURNS: "80"
+  MAX_FIX_ROUNDS: "1"

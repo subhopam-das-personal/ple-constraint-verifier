@@ -31,6 +31,7 @@ import asyncio
 import json
 import os
 import re
+import time
 
 import openai
 import taskbridge
@@ -84,7 +85,52 @@ CHECK_SHARE = 0.25
 # a check or a fix round starts only with this long to work before its own
 # wrap-up
 MIN_STEP_SEC = 120
-MAX_FIX_ROUNDS = 2
+MAX_FIX_ROUNDS = int(os.environ.get("MAX_FIX_ROUNDS", "2"))
+# Hard wall-clock cap per task (0 = use the task's full time limit). A long
+# engineering task can otherwise send the whole growth of its conversation on
+# every turn for hours, which is far more compute than a benchmark answer is
+# worth.
+HARNESS_MAX_SEC = float(os.environ.get("HARNESS_MAX_SEC", "0") or 0)
+# Proactively shorten old tool results once their total exceeds this many
+# characters (~4 characters per token), long before a 1M-token context errors.
+CONTEXT_CHARS = int(os.environ.get("CONTEXT_CHARS", "600000"))
+# Turns per role before the harness forces an answer.
+MAX_TURNS = int(os.environ.get("MAX_TURNS", "80"))
+
+
+def left_seconds(session):
+  """Returns the task's remaining seconds, capped by `HARNESS_MAX_SEC`."""
+  task_left = session.time_left()
+  deadline = getattr(session, "_cap_deadline", None)
+  cap_left = (
+      None if deadline is None else max(0.0, deadline - time.monotonic())
+  )
+  if task_left is None:
+    return cap_left
+  if cap_left is None:
+    return task_left
+  return min(task_left, cap_left)
+
+
+def context_chars(messages):
+  """Returns the characters of message content and tool-call arguments."""
+  total = 0
+  for m in messages:
+    if isinstance(m.get("content"), str):
+      total += len(m["content"])
+    for call in m.get("tool_calls") or []:
+      total += len(call.get("function", {}).get("arguments") or "")
+  return total
+
+
+async def trim_context(session, messages):
+  """Shortens old tool results until the conversation fits `CONTEXT_CHARS`."""
+  while context_chars(messages) > CONTEXT_CHARS:
+    before = context_chars(messages)
+    if not await shorten(session, messages):
+      break
+    if context_chars(messages) >= before:
+      break
 
 # The evaluator sets OPENAI_BASE_URL and OPENAI_API_KEY for every model.
 # The SDK handles quick retries; recover() handles longer backoffs. Because
@@ -300,7 +346,7 @@ async def recover(session, messages, exc, waits, until):
       status is None or status in (408, 409, 429) or status >= 500
   ):
     return False
-  left = session.time_left()
+  left = left_seconds(session)
   if left is not None and left > until:
     wait = min(wait, left - until)
   await session.log(
@@ -311,9 +357,9 @@ async def recover(session, messages, exc, waits, until):
 
 
 async def shorten(session, messages):
-  """Truncates the older half of long tool results to `CUT_KEEP` characters.
+  """Truncates the older half of long tool results and tool-call arguments.
 
-  Repeated calls truncate progressively newer results. Claude's thinking blocks
+  Repeated calls truncate progressively newer entries. Claude's thinking blocks
   are kept intact because each block's signature is self-contained and Claude
   rejects tool loops if the latest assistant turn loses its thinking block.
 
@@ -322,14 +368,22 @@ async def shorten(session, messages):
     messages: The conversation, modified in place.
 
   Returns:
-    Whether any tool result was truncated.
+    Whether any tool result or tool-call argument was truncated.
   """
   long = [
       n
       for n, m in enumerate(messages)
       if m["role"] == "tool" and len(m["content"]) > 2 * CUT_KEEP
   ]
-  if not long:
+  calls = [
+      n
+      for n, m in enumerate(messages)
+      if any(
+          len(c.get("function", {}).get("arguments") or "") > 2 * CUT_KEEP
+          for c in (m.get("tool_calls") or [])
+      )
+  ]
+  if not long and not calls:
     return False
   cut = long[: max(1, len(long) // 2)]
   for n in cut:
@@ -337,7 +391,18 @@ async def shorten(session, messages):
         messages[n]["content"][:CUT_KEEP]
         + "\n[... cut to save context; run the tool again if needed]"
     )
-  await session.log(f"context full: cut {len(cut)} old tool results")
+  call_cut = calls[: max(1, len(calls) // 2)]
+  for n in call_cut:
+    for call in messages[n]["tool_calls"]:
+      args = call.get("function", {}).get("arguments")
+      if isinstance(args, str) and len(args) > 2 * CUT_KEEP:
+        call["function"]["arguments"] = json.dumps({
+            "cut": "old arguments cut to save context; re-run if needed"
+        })
+  await session.log(
+      f"context full: cut {len(cut)} old tool results and {len(call_cut)}"
+      " old tool-call argument sets"
+  )
   return True
 
 
@@ -378,9 +443,13 @@ async def agent(session, messages, tools, until, final=False):
   """
   # head: the start of an answer cut off at the output limit
   nudges, head, waits = 0, "", iter(RETRY_WAITS)
+  turns = 0
   while True:
-    left = session.time_left()  # None when the task has no time limit
+    turns += 1
+    left = left_seconds(session)  # None when the task has no time limit
     wrap_up = left is not None and left < until
+    if turns > MAX_TURNS:
+      wrap_up = True
     if wrap_up and messages[-1:] != [WRAP_UP]:  # asked once, also on a retry
       messages.append(dict(WRAP_UP))
     # A call still running when the wrap-up starts is stopped. The wrap-up call
@@ -392,6 +461,7 @@ async def agent(session, messages, tools, until, final=False):
       timeout = min(WRAP_UP_SEC, left)
     else:
       timeout = left - until
+    await trim_context(session, messages)
     try:
       reply = await asyncio.wait_for(
           client.chat.completions.create(
@@ -459,10 +529,10 @@ async def agent(session, messages, tools, until, final=False):
       messages.append(
           {"role": "tool", "tool_call_id": call["id"], "content": content}
       )
-    if left is not None:
+    now_left = left_seconds(session)
+    if now_left is not None:
       messages[-1]["content"] += (
-          f"\n[{int((session.time_left() - until) // 60)} minutes left for this"
-          " step]"
+          f"\n[{int((now_left - until) // 60)} minutes left for this step]"
       )
 
 
@@ -476,7 +546,18 @@ async def solve(session):
     The final summary message from the worker, with the deliverable audit.
   """
   global MCP
-  total = session.time_left()
+  task_left = session.time_left()
+  if HARNESS_MAX_SEC > 0:
+    total = (
+        HARNESS_MAX_SEC
+        if task_left is None
+        else min(task_left, HARNESS_MAX_SEC)
+    )
+  else:
+    total = task_left
+  session._cap_deadline = (
+      None if total is None else time.monotonic() + total
+  )
 
   def until(share):
     """Computes the remaining seconds when `share` of total task time is left.
@@ -499,7 +580,7 @@ async def solve(session):
       `True` if there is no deadline or at least `MIN_STEP_SEC` before
       `wrap_up`.
     """
-    left = session.time_left()
+    left = left_seconds(session)
     return left is None or left - wrap_up >= MIN_STEP_SEC
 
   task = session.instruction
