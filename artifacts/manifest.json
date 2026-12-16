@@ -1,0 +1,153 @@
+{
+  "format": 1,
+  "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+  "created": "2026-12-16T23:51:02Z",
+  "harness": {
+    "name": "ple-constraint-verifier",
+    "model_api": "openai-compatible/thinkingmachines/Inkling-2-Mini",
+    "tree": null,
+    "files": null,
+    "commit": null,
+    "dirty": false
+  },
+  "tasks": {
+    "wind-diaphragm-shear": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "run": "ple-constraint-verifier-20261209-210453",
+      "trial": "wind-diaphragm-shear__oAX867J",
+      "ended": "ok",
+      "reward": 0.153968,
+      "tree": null,
+      "files": {
+        "filesystem/final_batch4__structural_task5_wind_diaphragm_shear__blind/output/submission.zip": "3d052e4e38aeb5f1dd070613f6820ecf859e302e"
+      },
+      "final_message": "c15bd20c9a3046299cb3aa9016336cd001b3a77c",
+      "deleted": [],
+      "skipped": []
+    },
+    "data-center-site-model": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "data-center-site-model__TZ4rzwK",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "bacd755acbd92b38b3599863dae60c71de8b2fd3",
+      "deleted": [],
+      "skipped": []
+    },
+    "division-26-specifications": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "division-26-specifications__LaaY6FU",
+      "ended": "ok",
+      "reward": 0.017323,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task8_electrical_specs__blind/output/submission.zip": "ac6449f841df633ffd264b3dc62210d053972883"
+      },
+      "final_message": "d041f5123688c231328ed42f12fbe47bacbb569f",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "eor-review-corrections__pikqzQM",
+      "ended": "ok",
+      "reward": 0.193725,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "0429e473f8eb2e61bbec0dc18e75610b9b0e91ae"
+      },
+      "final_message": "38a5040c5a8b0a305c621d9fc91012fa734c3733",
+      "deleted": [],
+      "skipped": []
+    },
+    "fire-test-validation-memo": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "fire-test-validation-memo__Lrx2zSN",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/.agent/CHECKLIST.md": "214266a4f99cb55c0c585438ddaa8ff975056af9",
+        "app/files/.agent/checklist.json": "1cb9623519d1995fbb845cc448a1f74e76f9d332",
+        "app/files/output/CFDME-2025-041_E119_companion_validation_memo_20251010.docx": "62f248087b1341fbb75f3fca1df07028f92535b9"
+      },
+      "final_message": "6275a949a831ba41904945ed7d0e232077e586c9",
+      "deleted": [],
+      "skipped": []
+    },
+    "foundation-strategy": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "foundation-strategy__2xRfYg7",
+      "ended": "ok",
+      "reward": 0.3125,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__foundation_strategy__blind/output/submission.zip": "feb0f11fe265781b3411f71dd1427e6ac9ef51c8"
+      },
+      "final_message": "085a060f0b88aac4a85a9ddc77942cc0670bf3f7",
+      "deleted": [],
+      "skipped": []
+    },
+    "heat-rejection-life-cycle-cost": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "heat-rejection-life-cycle-cost__oUdViVy",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "6f5415fe2a29078a65d2ca53a303697dbb3d1e2d",
+      "deleted": [],
+      "skipped": []
+    },
+    "landscape-sheet-revision": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "landscape-sheet-revision__Uj2uZSi",
+      "ended": "ok",
+      "reward": 1.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "app/files/.agent/CHECKLIST.md": "0c2588df61ee3014813db16f22d4cb7ccab5bf86",
+        "app/files/.agent/checklist.json": "dc9bea74b1a25a58256a5cd8d44361d7d1d8dd45",
+        "app/files/output/DSR_Ph3_Landscape_Resubmittal_Memo_2026-10-31.docx": "d66a8993a340f2f09842a5c267744b776cd163be"
+      },
+      "final_message": "00872a3411b78640e99ba53f21f193e4a5dc27ad",
+      "deleted": [],
+      "skipped": []
+    },
+    "lv-cable-sizing": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "lv-cable-sizing__pNk7h8R",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {},
+      "final_message": "6cdd05f4ea67b0a6e38b0786c217ae691f3d1e73",
+      "deleted": [],
+      "skipped": []
+    },
+    "mv-conveyance-study": {
+      "run": "ple-constraint-verifier-20261216-134147",
+      "trial": "mv-conveyance-study__yj8jToJ",
+      "ended": "ok",
+      "reward": 0.0,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/final_batch4__electrical_task12_conveyance_study__blind/output/submission.zip": "9d34df0ac9b1b00e7f01fd8a3fa8612eca247c82"
+      },
+      "final_message": "3bda9ab9962b076cb15df00ba6a0b7fe5bb950fc",
+      "deleted": [],
+      "skipped": []
+    }
+  }
+}

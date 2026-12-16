@@ -1,0 +1,17 @@
+Done. The memo is saved at `output/CFDME-2025-041_E119_companion_validation_memo_20251010.docx` (9 pages, internal peer-review material, out of an existing template I rebuilt fresh). Everything in it was computed from the files on the server today, 10/10/2025, and re-verified against the raw data.
+
+**Bottom line: the run does not validate.** Key findings:
+
+- **Assembly identity (§2):** Yes — the run is the certified assembly. revC (source geometry in the mesh log, SHA-256 `a4f2c8b…`, export timestamp 2025-10-08 16:42:11, CSV header, SOW §2 definition, Phase 1 §3.4–3.5) matches the certification table (50/205/305 mm, 3.8 mm ties, 600 mm o.c., 25 mm embedment). revD (parapet, 610 mm, total 3355 mm, sent 10/09 16:12) post-dates the mesh and export and is neither used nor certified. Caveat disclosed: the drawing bitmap (OAS-WA-305mm-DW) could not be OCR-verified in this environment, so identity rests on the geometry file, mesh log, SOW and certification table — all of which agree.
+- **Governing criterion (§3):** single-point 181 °C rise above 21.0 °C ambient, reached at **118 min** in the test (TC-6 over the tie course) and at **130.9 min** in the run (average criterion 176.1 min, nearest minute 176 min) — reported as interpolated crossing times, not the 131/177 min samples that trip the limit.
+- **Stub prediction (§4):** S = 131 min is numerically consistent with the run but does not stand as a validation.
+- **Experimental value (§5):** D = **118 min**. Bianca's 129 min is not admissible — no reissued Red Butte report, no calibration certificate, no supersession statement — so the certified 118 min stands.
+- **Rollup (§6):** E = **+13 min** (S − D), u_val = **±9 min** (√77 = ±8.77), primary criterion |E| ≤ **11.8 min**. 13 min exceeds both → resolved model error, positive sign (systematic over-prediction). Largest prediction clearing the criterion: S ≤ **129.8 min** (whole-minute: 129 min; 127 min if u_val must also clear).
+- **Structural comparisons (§7):** separation 45 min (test) vs 45.2 min (run); governing-vs-mean gap ≈ 85 °C (test) vs ≈ 91 °C (run). The model reproduces the comparative shape but over-predicts absolute endurance ~13 min in both criteria. Rework belongs model-side (boundary conditions, material properties, geometric idealization, project-specific u_num/u_inp/u_exp tabulation); no rework has been started.
+- **Phase 1 (§10):** §7 must be completed on this rollup; §8 stays pending; 11/07/2025 delivery at risk; items 2, 3, 4, 5, 7, 9, 10 remain open. **Checklist (§11):** only item 6 closes.
+- **Wildfire claim (§8):** validates model fidelity against E119 only; closing the gap needs a wildfire-phase physical reference (Red Butte 10/27/2025 window) plus a separate §7-style validation reported as S, D, E (sign retained), u_val with citations. Bianca's figure, if ever substantiated, would clear the 120 min rung (129 min, margin 9 min) — but only Ironwood (Marla Kettering, PE) may act on it, on a reissued report; the firm has no rating authority and the stamp language stays "CFD thermal analysis only. Fire-resistance rating certified separately by others."
+
+Also included, as requested: a clearly-marked copy-ready paragraph to Bianca (§13), with the full citation trail and the internal-only distribution note.
+
+## Deliverable audit
+- OK: output/CFDME-2025-041_E119_companion_validation_memo_20251010.docx (49055 bytes)
